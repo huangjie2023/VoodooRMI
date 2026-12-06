@@ -306,6 +306,20 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                       (int) fingerState[i],
                       inputEvent.transducers[i].currentCoordinates.pressure);
             }
+
+            // IOLog 在新版 macOS 上常被日志系统丢弃，这里同时把第一根手指的关键量
+            // 暴露成 IORegistry 属性，用 `ioreg -c RMIBus -r -d1 | grep DBG_` 即可实时读取。
+            IOService *host = getProvider();
+            if (host != nullptr) {
+                auto &o0 = report->objs[0];
+                host->setProperty("DBG_N", (unsigned long long) maxIdx, 8);
+                host->setProperty("DBG_Z", (unsigned long long) o0.z, 8);
+                host->setProperty("DBG_WX", (unsigned long long) o0.wx, 8);
+                host->setProperty("DBG_WY", (unsigned long long) o0.wy, 8);
+                host->setProperty("DBG_ST", (unsigned long long) fingerState[0], 8);
+                host->setProperty("DBG_PR", (unsigned long long) inputEvent.transducers[0].currentCoordinates.pressure, 8);
+                host->setProperty("DBG_BTN", (unsigned long long) (clickpadState ? 1 : 0), 8);
+            }
         }
     }
 
