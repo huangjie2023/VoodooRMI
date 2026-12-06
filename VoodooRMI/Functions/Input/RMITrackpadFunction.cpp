@@ -170,6 +170,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
         // Finger lifted, make finger valid
         if (!isValidObj) {
             fingerState[i] = RMI_FINGER_LIFTED;
+            forceTouchFrames[i] = 0;
             continue;
         }
         
@@ -220,6 +221,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 // Checks for VALID input before registering as force touch
                 if (isForceTouch(obj.z) && fingerState[i] == RMI_FINGER_VALID) {
                     fingerState[i] = RMI_FINGER_FORCE_TOUCH;
+                    forceTouchFrames[i] = 0;
                 }
                 
                 break;
@@ -227,14 +229,22 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 // 退出改用独立的释放阈值：避免 z 在进入阈值附近抖动时反复进出 Force Touch
                 if (!isForceTouchRelease(obj.z)) {
                     fingerState[i] = RMI_FINGER_VALID;
+                    forceTouchFrames[i] = 0;
                     transducer.currentCoordinates.pressure = 0;
                     break;
                 }
 
-                // 上游行为是把坐标钉在上一帧；设为 false 后压力态下光标仍可正常移动
-                if (conf.forceTouchFreezeCoordinates)
-                    transducer.currentCoordinates = transducer.previousCoordinates;
-                transducer.currentCoordinates.pressure = RMI_MT2_MAX_PRESSURE;
+                // 边沿触发：只在越过阈值后输出有限帧的满压脉冲。
+                // 持续给 255 会被 macOS 当成「一直按住」，导致窗口拖动粘住、松手后仍不释放指针。
+                if (forceTouchFrames[i] < conf.forceTouchHoldFrames) {
+                    // 上游行为是把坐标钉在上一帧；设为 false 后压力态下光标仍可正常移动
+                    if (conf.forceTouchFreezeCoordinates)
+                        transducer.currentCoordinates = transducer.previousCoordinates;
+                    transducer.currentCoordinates.pressure = RMI_MT2_MAX_PRESSURE;
+                    forceTouchFrames[i]++;
+                } else {
+                    transducer.currentCoordinates.pressure = 0;
+                }
                 break;
             case RMI_FINGER_INVALID:
                 break;

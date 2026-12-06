@@ -36,6 +36,8 @@
 				<integer>0</integer>
 				<key>ForceTouchFreezeCoordinates</key>
 				<false/>
+				<key>ForceTouchHoldFrames</key>
+				<integer>3</integer>
 				<key>ForceTouchType</key>
 				<integer>1</integer>
 				<key>MaxZ</key>

@@ -57,6 +57,10 @@ struct RmiConfiguration {
     // 进入 FORCE_TOUCH 后是否把坐标钉在上一帧（上游行为为 true）。
     // 设为 false 时压力态下光标仍可移动，更接近真 Mac 的 Force Touch。
     bool forceTouchFreezeCoordinates {true};
+    // Force Touch 满压脉冲持续帧数（边沿触发）。
+    // 持续输出 255 会让 macOS 认为「一直按着」，造成窗口拖动粘住、指针不释放。
+    // 只在越过阈值的前几帧给 255，之后归 0，系统按「一次点击」处理。
+    uint32_t forceTouchHoldFrames {3};
     // z 诊断日志的节流间隔（毫秒），0 表示关闭。
     // 开启后用 `log stream --predicate 'eventMessage CONTAINS "RMITP"'` 抓取真实 z 分布。
     uint32_t debugZInterval {0};

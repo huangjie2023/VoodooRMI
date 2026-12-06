@@ -107,6 +107,8 @@ private:
     bool isForceTouchRelease(UInt8 pressure);
     // z 诊断日志的节流时间戳
     AbsoluteTime lastZLogTS {0};
+    // 每个手指已输出的满压帧计数（边沿触发用）
+    uint16_t forceTouchFrames[MAX_FINGERS] {};
 };
 
 #endif /* RMITrackpadFunction_hpp */
