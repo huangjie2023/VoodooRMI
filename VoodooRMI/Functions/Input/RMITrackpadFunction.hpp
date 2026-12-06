@@ -105,10 +105,16 @@ private:
     void invalidateFingers();
     bool isForceTouch(UInt8 pressure);
     bool isForceTouchRelease(UInt8 pressure);
+    bool confirmForceTouch(size_t index, UInt8 z);
     // z 诊断日志的节流时间戳
     AbsoluteTime lastZLogTS {0};
     // 每个手指已输出的满压帧计数（边沿触发用）
     uint16_t forceTouchFrames[MAX_FINGERS] {};
+    // 连续帧确认：当前已累计的连续超阈值帧数，以及该段计数的起始帧号
+    uint16_t forceTouchConfirmCount[MAX_FINGERS] {};
+    uint64_t forceTouchConfirmFirstSeq[MAX_FINGERS] {};
+    // 全局帧计数，用来判断确认计数是否跨越过长的时间窗口
+    uint64_t reportSeq {0};
 };
 
 #endif /* RMITrackpadFunction_hpp */

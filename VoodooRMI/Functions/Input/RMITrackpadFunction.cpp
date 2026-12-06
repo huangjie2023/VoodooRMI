@@ -154,6 +154,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                           ((report->timestamp - lastTrackpointTS) < (conf.disableWhileTrackpointTimeout * MILLI_TO_NANO));
     
     size_t maxIdx = report->fingers > MAX_FINGERS ? MAX_FINGERS : report->fingers;
+    reportSeq++;
     for (int i = 0; i < maxIdx; i++) {
         rmi_2d_sensor_abs_object obj = report->objs[i];
         
@@ -171,6 +172,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
         if (!isValidObj) {
             fingerState[i] = RMI_FINGER_LIFTED;
             forceTouchFrames[i] = 0;
+            forceTouchConfirmCount[i] = 0;
             continue;
         }
         
@@ -219,9 +221,11 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 // Force touch emulation only works with clickpads (button underneath trackpad)
                 // Lock finger in place and in force touch until lifted
                 // Checks for VALID input before registering as force touch
-                if (isForceTouch(obj.z) && fingerState[i] == RMI_FINGER_VALID) {
+                // 连续帧确认：z 需连续 N 帧超过门槛才进入，滤掉起手/抬手的瞬时尖峰。
+                if (confirmForceTouch(i, obj.z) && fingerState[i] == RMI_FINGER_VALID) {
                     fingerState[i] = RMI_FINGER_FORCE_TOUCH;
                     forceTouchFrames[i] = 0;
+                    forceTouchConfirmCount[i] = 0;
                 }
                 
                 break;
@@ -230,6 +234,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 if (!isForceTouchRelease(obj.z)) {
                     fingerState[i] = RMI_FINGER_VALID;
                     forceTouchFrames[i] = 0;
+                    forceTouchConfirmCount[i] = 0;
                     transducer.currentCoordinates.pressure = 0;
                     break;
                 }
@@ -319,6 +324,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 host->setProperty("DBG_ST", (unsigned long long) fingerState[0], 8);
                 host->setProperty("DBG_PR", (unsigned long long) inputEvent.transducers[0].currentCoordinates.pressure, 8);
                 host->setProperty("DBG_BTN", (unsigned long long) (clickpadState ? 1 : 0), 8);
+                host->setProperty("DBG_CF", (unsigned long long) forceTouchConfirmCount[0], 8);
             }
         }
     }
@@ -427,6 +433,35 @@ bool RMITrackpadFunction::isForceTouch(UInt8 pressure) {
             return pressure > conf.forceTouchMinPressure;
     }
     return false;
+}
+
+// 连续帧确认：z 连续 N 帧超过进入阈值才返回 true。
+// ForceTouchConfirmFrames <= 1 时退化为上游的单帧判定，行为完全不变。
+// 计数在某帧不达标、抬指、或跨度超过 ForceTouchConfirmWindow 时清零重计。
+bool RMITrackpadFunction::confirmForceTouch(size_t i, UInt8 z) {
+    const RmiConfiguration &conf = getConfiguration();
+    if (conf.forceTouchConfirmFrames <= 1) {
+        return isForceTouch(z);
+    }
+
+    if (!isForceTouch(z)) {
+        forceTouchConfirmCount[i] = 0;
+        return false;
+    }
+
+    bool expired = conf.forceTouchConfirmWindow > 0 &&
+                   forceTouchConfirmCount[i] > 0 &&
+                   (reportSeq - forceTouchConfirmFirstSeq[i]) > conf.forceTouchConfirmWindow;
+    if (forceTouchConfirmCount[i] == 0 || expired) {
+        forceTouchConfirmFirstSeq[i] = reportSeq;
+        forceTouchConfirmCount[i] = 1;
+        return false;
+    }
+
+    if (forceTouchConfirmCount[i] < conf.forceTouchConfirmFrames) {
+        forceTouchConfirmCount[i]++;
+    }
+    return forceTouchConfirmCount[i] >= conf.forceTouchConfirmFrames;
 }
 
 // FORCE_TOUCH 的退出判定：优先用独立的释放阈值构成迟滞区间。

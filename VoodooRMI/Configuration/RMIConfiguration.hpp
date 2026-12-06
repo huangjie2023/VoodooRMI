@@ -61,6 +61,11 @@ struct RmiConfiguration {
     // 持续输出 255 会让 macOS 认为「一直按着」，造成窗口拖动粘住、指针不释放。
     // 只在越过阈值的前几帧给 255，之后归 0，系统按「一次点击」处理。
     uint32_t forceTouchHoldFrames {3};
+    // 连续帧确认：z 必须连续 N 帧超过进入阈值才允许进入 FORCE_TOUCH。
+    // 0/1 表示关闭（沿用上游「单帧即触发」）。用于滤掉起手/抬手瞬间的 z 尖峰。
+    uint32_t forceTouchConfirmFrames {0};
+    // 确认窗口跨度（帧数）：超过则清零重计，防止慢速滑动中零星抖动凑够连续帧。
+    uint32_t forceTouchConfirmWindow {12};
     // z 诊断日志的节流间隔（毫秒），0 表示关闭。
     // 开启后用 `log stream --predicate 'eventMessage CONTAINS "RMITP"'` 抓取真实 z 分布。
     uint32_t debugZInterval {0};

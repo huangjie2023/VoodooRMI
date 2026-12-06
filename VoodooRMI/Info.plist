@@ -38,6 +38,10 @@
 				<false/>
 				<key>ForceTouchHoldFrames</key>
 				<integer>3</integer>
+				<key>ForceTouchConfirmFrames</key>
+				<integer>0</integer>
+				<key>ForceTouchConfirmWindow</key>
+				<integer>12</integer>
 				<key>ForceTouchType</key>
 				<integer>1</integer>
 				<key>MaxZ</key>
