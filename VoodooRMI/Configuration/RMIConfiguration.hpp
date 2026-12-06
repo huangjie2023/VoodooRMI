@@ -51,6 +51,15 @@ struct RmiConfiguration {
     uint32_t trackpointDeadzone {1};
     /* RMI2DSensor */
     uint32_t forceTouchMinPressure {80};
+    // Force Touch 释放阈值（迟滞）：z 低于此值才退出 FORCE_TOUCH。
+    // 0 表示与 forceTouchMinPressure 相同，即上游原有的无迟滞行为。
+    uint32_t forceTouchReleasePressure {0};
+    // 进入 FORCE_TOUCH 后是否把坐标钉在上一帧（上游行为为 true）。
+    // 设为 false 时压力态下光标仍可移动，更接近真 Mac 的 Force Touch。
+    bool forceTouchFreezeCoordinates {true};
+    // z 诊断日志的节流间隔（毫秒），0 表示关闭。
+    // 开启后用 `log stream --predicate 'eventMessage CONTAINS "RMITP"'` 抓取真实 z 分布。
+    uint32_t debugZInterval {0};
     uint32_t minYDiffGesture {200};
     // z 上限：超过即判为手掌丢弃（原为编译期常量 140，此处改为可配置）
     uint32_t maxZ {140};

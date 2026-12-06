@@ -104,6 +104,9 @@ private:
     void setThumbFingerType(size_t fingers, RMI2DSensorReport *report);
     void invalidateFingers();
     bool isForceTouch(UInt8 pressure);
+    bool isForceTouchRelease(UInt8 pressure);
+    // z 诊断日志的节流时间戳
+    AbsoluteTime lastZLogTS {0};
 };
 
 #endif /* RMITrackpadFunction_hpp */

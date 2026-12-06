@@ -224,13 +224,16 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 
                 break;
             case RMI_FINGER_FORCE_TOUCH:
-                if (!isForceTouch(obj.z)) {
+                // 退出改用独立的释放阈值：避免 z 在进入阈值附近抖动时反复进出 Force Touch
+                if (!isForceTouchRelease(obj.z)) {
                     fingerState[i] = RMI_FINGER_VALID;
                     transducer.currentCoordinates.pressure = 0;
                     break;
                 }
 
-                transducer.currentCoordinates = transducer.previousCoordinates;
+                // 上游行为是把坐标钉在上一帧；设为 false 后压力态下光标仍可正常移动
+                if (conf.forceTouchFreezeCoordinates)
+                    transducer.currentCoordinates = transducer.previousCoordinates;
                 transducer.currentCoordinates.pressure = RMI_MT2_MAX_PRESSURE;
                 break;
             case RMI_FINGER_INVALID:
@@ -279,6 +282,23 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
         }
     }
     
+    // z 诊断：按 DebugZInterval（毫秒）节流，打印每个触点的真实 z / wx / wy 与状态机位置。
+    // 用于确定这块板的 z 量程：轻触基线在哪、用力压到多少、按物理键时飙到多少。
+    if (conf.debugZInterval > 0) {
+        uint64_t interval = (uint64_t) conf.debugZInterval * MILLI_TO_NANO;
+        if (lastZLogTS == 0 || (uint64_t)(report->timestamp - lastZLogTS) > interval) {
+            lastZLogTS = report->timestamp;
+            IOLog("RMITP n=%d btn=%d", (int) maxIdx, clickpadState ? 1 : 0);
+            for (size_t i = 0; i < maxIdx; i++) {
+                IOLog("RMITP   [%d] type=%d z=%u wx=%u wy=%u state=%d press=%d",
+                      (int) i, (int) report->objs[i].type, report->objs[i].z,
+                      report->objs[i].wx, report->objs[i].wy,
+                      (int) fingerState[i],
+                      inputEvent.transducers[i].currentCoordinates.pressure);
+            }
+        }
+    }
+
     inputEvent.transducers[0].isPhysicalButtonDown = clickpadState;
     inputEvent.contact_count = maxIdx;
     inputEvent.timestamp = report->timestamp;
@@ -382,4 +402,22 @@ bool RMITrackpadFunction::isForceTouch(UInt8 pressure) {
         case RMI_FT_SIZE:
             return pressure > conf.forceTouchMinPressure;
     }
+    return false;
+}
+
+// FORCE_TOUCH 的退出判定：优先用独立的释放阈值构成迟滞区间。
+// ForceTouchReleasePressure 为 0 时退回与进入阈值相同（即上游行为，无迟滞）。
+bool RMITrackpadFunction::isForceTouchRelease(UInt8 pressure) {
+    const RmiConfiguration &conf = getConfiguration();
+    uint32_t releaseThreshold = conf.forceTouchReleasePressure > 0 ?
+                                conf.forceTouchReleasePressure : conf.forceTouchMinPressure;
+    switch (conf.forceTouchType) {
+        case RMI_FT_DISABLE:
+            return false;
+        case RMI_FT_CLICK_AND_SIZE:
+            return clickpadState && pressure > releaseThreshold;
+        case RMI_FT_SIZE:
+            return pressure > releaseThreshold;
+    }
+    return false;
 }
