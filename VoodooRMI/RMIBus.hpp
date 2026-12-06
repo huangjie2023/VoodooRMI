@@ -84,7 +84,6 @@ private:
     
     RMITransport *transport {nullptr};
     RMITrackpadFunction *trackpadFunction {nullptr};
-    IOService *trackpointFunction {nullptr};
     F01 *controlFunction {nullptr};
 
     void handleHostNotify(AbsoluteTime time, UInt8 *data, size_t size);

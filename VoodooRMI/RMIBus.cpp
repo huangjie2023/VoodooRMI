@@ -160,13 +160,11 @@ IOReturn RMIBus::message(UInt32 type, IOService *provider, void *argument) {
 }
 
 void RMIBus::notify(UInt32 type, void *argument) {
+    // 本构建已移除 trackpoint 硬件（F03/F17），不存在第二个接收者。
     if (type == kHandleRMIClickpadSet ||
         type == kHandleRMITrackpoint) {
         
         messageClient(type, trackpadFunction, argument);
-    } else if (type == kHandleRMITrackpointButton) {
-        
-        messageClient(type, trackpointFunction, argument);
     }
 }
 
@@ -211,12 +209,7 @@ void RMIBus::updateConfiguration(OSDictionary* dictionary) {
         return;
 
     bool update = false;
-    update |= Configuration::loadUInt32Configuration(dictionary, "TrackpointMultiplier", &conf.trackpointMult);
-    update |= Configuration::loadUInt32Configuration(dictionary, "TrackpointScrollMultiplierX", &conf.trackpointScrollXMult);
-    update |= Configuration::loadUInt32Configuration(dictionary, "TrackpointScrollMultiplierY", &conf.trackpointScrollYMult);
-    update |= Configuration::loadUInt32Configuration(dictionary, "TrackpointDeadzone", &conf.trackpointDeadzone);
     update |= Configuration::loadUInt64Configuration(dictionary, "DisableWhileTypingTimeout", &conf.disableWhileTypingTimeout);
-    update |= Configuration::loadUInt64Configuration(dictionary, "DisableWhileTrackpointTimeout", &conf.disableWhileTrackpointTimeout);
     update |= Configuration::loadUInt32Configuration(dictionary, "ForceTouchMinPressure", &conf.forceTouchMinPressure);
     update |= Configuration::loadUInt32Configuration(dictionary, "ForceTouchReleasePressure", &conf.forceTouchReleasePressure);
     update |= Configuration::loadBoolConfiguration(dictionary, "ForceTouchFreezeCoordinates", &conf.forceTouchFreezeCoordinates);
@@ -233,6 +226,7 @@ void RMIBus::updateConfiguration(OSDictionary* dictionary) {
     update |= Configuration::loadUInt8Configuration(dictionary, "PalmRejectionMaxObjHeight", &conf.palmRejectionMaxObjHeight);
     update |= Configuration::loadUInt8Configuration(dictionary, "PalmRejectionWidth", &conf.palmRejectionWidth);
     update |= Configuration::loadUInt8Configuration(dictionary, "PalmRejectionHeight", &conf.palmRejectionHeight);
+    // 该值仍用于触控板顶部拒绝带（见 RMITrackpadFunction::start），不可移除
     update |= Configuration::loadUInt8Configuration(dictionary, "PalmRejectionTrackpointHeight", &conf.palmRejectionHeightTrackpoint);
 
     if (update) {
@@ -303,25 +297,6 @@ void RMIBus::publishVoodooInputProperties() {
     setProperty(VOODOO_INPUT_PHYSICAL_MAX_X_KEY, trackpadData.sizeX * 100, 32);
     setProperty(VOODOO_INPUT_PHYSICAL_MAX_Y_KEY, trackpadData.sizeY * 100, 32);
     setProperty(VOODOO_INPUT_TRANSFORM_KEY, 0ull, 32);
-    
-    if (trackpointFunction != nullptr) {
-        OSDictionary *trackpoint = OSDictionary::withCapacity(5);
-        if (trackpoint == nullptr)
-            return;
-        
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_DEADZONE, conf.trackpointDeadzone, 32);
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_BTN_CNT, 3, 32);
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_MOUSE_MULT_X, conf.trackpointMult, 32);
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_MOUSE_MULT_Y, conf.trackpointMult, 32);
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_MOUSE_DIV_X, DEFAULT_MULT, 32);
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_MOUSE_DIV_Y, DEFAULT_MULT, 32);
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_SCROLL_MULT_X, conf.trackpointScrollXMult, 32);
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_SCROLL_MULT_Y, conf.trackpointScrollYMult, 32);
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_SCROLL_DIV_X, DEFAULT_MULT, 32);
-        setPropertyNumber(trackpoint, VOODOO_TRACKPOINT_SCROLL_DIV_Y, DEFAULT_MULT, 32);
-        setProperty(VOODOO_TRACKPOINT_KEY, trackpoint);
-        OSSafeReleaseNULL(trackpoint);
-    }
     
     setProperty("VoodooInputSupported", kOSBooleanTrue);
     messageClient(kIOMessageVoodooTrackpointUpdatePropertiesNotification, voodooInputInstance);

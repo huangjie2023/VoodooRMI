@@ -7,12 +7,8 @@
 #include "RMILogging.h"
 #include "RMIBus.hpp"
 #include "F01.hpp"
-#include "F03.hpp"
-#include "F11.hpp"
 #include "F12.hpp"
-#include "F17.hpp"
 #include "F30.hpp"
-#include "F3A.hpp"
 
 // IRQs
 #define RMI_MAX_IRQS 32
@@ -135,27 +131,20 @@ IOReturn RMIBus::rmiHandlePdtEntry(RmiPdtEntry &entry) {
         case 0x01: /* device control */
             function = OSTypeAlloc(F01);
             break;
-        case 0x03: /* PS/2 pass-through */
-            function = OSTypeAlloc(F03);
-            break;
-        case 0x11: /* multifinger pointing */
-            function = OSTypeAlloc(F11);
-            break;
-        case 0x12: /* multifinger pointing */
+        case 0x12: /* multifinger pointing (touchpad) */
             function = OSTypeAlloc(F12);
-            break;
-        case 0x17: /* trackpoints */
-            function = OSTypeAlloc(F17);
             break;
         case 0x30: /* GPIO and LED controls */
             function = OSTypeAlloc(F30);
             break;
-        case 0x3A: /* Buttons? */
-            function = OSTypeAlloc(F3A);
-            break;
+// 本机 Synaptics 06CB:CD40 的 PDT 只枚举 F01 / F12 / F30。
+// 以下功能在本硬件上不存在，统一落到「未实现」分支跳过，不再实例化对应驱动类。
+        case 0x03: /* PS/2 pass-through */
+        case 0x11: /* multifinger pointing (touchscreen) */
+        case 0x17: /* trackpoints */
+        case 0x3A: /* capacitive buttons */
 //        case 0x08: /* self test (aka BIST) */
 //        case 0x09: /* self test (aka BIST) */
-//        case 0x17: /* trackpoints */
 //        case 0x19: /* capacitive buttons */
 //        case 0x1A: /* simple capacitive buttons */
 //        case 0x21: /* force sensing */
@@ -186,8 +175,6 @@ IOReturn RMIBus::rmiHandlePdtEntry(RmiPdtEntry &entry) {
     
     if (OSDynamicCast(RMITrackpadFunction, function)) {
         trackpadFunction = OSDynamicCast(RMITrackpadFunction, function);
-    } else if (OSDynamicCast(RMITrackpointFunction, function)) {
-        trackpointFunction = function;
     } else if (entry.function == 0x01) {
         controlFunction = OSDynamicCast(F01, function);
     }

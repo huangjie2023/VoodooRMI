@@ -92,12 +92,6 @@ IOReturn RMITrackpadFunction::message(UInt32 type, IOService *provider, void *ar
         case kHandleRMIClickpadSet:
             clickpadState = !!(argument);
             break;
-        case kHandleRMITrackpoint:
-            uint64_t timestamp;
-            clock_get_uptime(&timestamp);
-            absolutetime_to_nanoseconds(timestamp, &lastTrackpointTS);
-            invalidateFingers();
-            break;
         // VoodooPS2 Messages
         case kKeyboardKeyPressTime:
             lastKeyboardTS = *((uint64_t*) argument);
@@ -150,8 +144,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
     int validFingerCount = 0;
     const RmiConfiguration &conf = getConfiguration();
     
-    bool discardRegions = ((report->timestamp - lastKeyboardTS) < (conf.disableWhileTypingTimeout * MILLI_TO_NANO)) ||
-                          ((report->timestamp - lastTrackpointTS) < (conf.disableWhileTrackpointTimeout * MILLI_TO_NANO));
+    bool discardRegions = (report->timestamp - lastKeyboardTS) < (conf.disableWhileTypingTimeout * MILLI_TO_NANO);
     
     size_t maxIdx = report->fingers > MAX_FINGERS ? MAX_FINGERS : report->fingers;
     reportSeq++;
@@ -173,6 +166,10 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
             fingerState[i] = RMI_FINGER_LIFTED;
             forceTouchFrames[i] = 0;
             forceTouchConfirmCount[i] = 0;
+            // 抬指必须把压力归零。FORCE_TOUCH 期间 pressure 是满值，残留在
+            // 这里会让下次同一索引用手指的首帧带着满压发出去，系统当即误判
+            // 为一次 Force Click —— 就是日志里那些只有 1 帧的 stage 2 幻影。
+            transducer.currentCoordinates.pressure = 0;
             continue;
         }
         
@@ -255,6 +252,8 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 }
                 break;
             case RMI_FINGER_INVALID:
+                // 被判定为手掌或超宽触摸时不该带任何压力，否则残值会一路发到系统
+                transducer.currentCoordinates.pressure = 0;
                 break;
         }
         
@@ -332,7 +331,15 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
         }
     }
 
-    inputEvent.transducers[0].isPhysicalButtonDown = clickpadState;
+    // F30 的按键释放依赖 I2C 读成功（读取失败时 reportButton 直接 return），
+    // 一次读失败就会丢掉「已松手」这条通知，clickpadState 随即永久卡在 true，
+    // 表现为松开手指后指针仍粘着不放、要把物理键再按一遍才能恢复。
+    // 手指全部离开时按键状态已不可信，这里直接复位；发送时再要求确有手指，
+    // 双保险确保「没有手指就绝不会报出按键按下」。
+    if (validFingerCount == 0)
+        clickpadState = false;
+
+    inputEvent.transducers[0].isPhysicalButtonDown = clickpadState && validFingerCount > 0;
     inputEvent.contact_count = maxIdx;
     inputEvent.timestamp = report->timestamp;
     

@@ -44,11 +44,6 @@ enum RmiForceTouchMode {
 };
 
 struct RmiConfiguration {
-    /* F03 */
-    uint32_t trackpointMult {DEFAULT_MULT};
-    uint32_t trackpointScrollXMult {DEFAULT_MULT};
-    uint32_t trackpointScrollYMult {DEFAULT_MULT};
-    uint32_t trackpointDeadzone {1};
     /* RMI2DSensor */
     uint32_t forceTouchMinPressure {78};
     // Force Touch 释放阈值（迟滞）：z 低于此值才退出 FORCE_TOUCH。
@@ -82,7 +77,6 @@ struct RmiConfiguration {
     uint32_t widthScale {50};
     // Time units are in milliseconds
     uint64_t disableWhileTypingTimeout {2000};
-    uint64_t disableWhileTrackpointTimeout {2000};
     // Palm Rejection
     uint8_t palmRejectionMaxObjWidth {0xFF};
     uint8_t palmRejectionMaxObjHeight {0xFF};

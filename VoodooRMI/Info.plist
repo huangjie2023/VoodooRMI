@@ -26,22 +26,20 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>Configuration</key>
 			<dict>
-				<key>DisableWhileTrackpointTimeout </key>
-				<integer>250</integer>
 				<key>DisableWhileTypingTimeout</key>
 				<integer>250</integer>
-				<key>ForceTouchMinPressure</key>
-				<integer>78</integer>
-				<key>ForceTouchReleasePressure</key>
-				<integer>72</integer>
-				<key>ForceTouchFreezeCoordinates</key>
-				<false/>
-				<key>ForceTouchHoldFrames</key>
-				<integer>300</integer>
 				<key>ForceTouchConfirmFrames</key>
 				<integer>3</integer>
 				<key>ForceTouchConfirmWindow</key>
 				<integer>12</integer>
+				<key>ForceTouchFreezeCoordinates</key>
+				<false/>
+				<key>ForceTouchHoldFrames</key>
+				<integer>300</integer>
+				<key>ForceTouchMinPressure</key>
+				<integer>78</integer>
+				<key>ForceTouchReleasePressure</key>
+				<integer>72</integer>
 				<key>ForceTouchRequireNoButton</key>
 				<true/>
 				<key>ForceTouchType</key>
@@ -56,14 +54,6 @@
 				<integer>20</integer>
 				<key>PalmRejectionWidth</key>
 				<integer>10</integer>
-				<key>TrackpointDeadzone</key>
-				<integer>1</integer>
-				<key>TrackpointMultiplier</key>
-				<integer>10</integer>
-				<key>TrackpointScrollMultiplierX</key>
-				<integer>30</integer>
-				<key>TrackpointScrollMultiplierY</key>
-				<integer>30</integer>
 				<key>WidthScale</key>
 				<integer>50</integer>
 			</dict>

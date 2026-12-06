@@ -97,7 +97,7 @@ private:
     bool clickpadState {false};
     bool trackpadEnable {true};
     
-    uint64_t lastKeyboardTS {0}, lastTrackpointTS {0};
+    uint64_t lastKeyboardTS {0};
 
     MT2FingerType getFingerType();
     size_t checkInZone(VoodooInputTransducer &obj);
