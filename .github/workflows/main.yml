@@ -43,7 +43,8 @@ jobs:
     - name: Zip Release
       working-directory: ${{ github.workspace }}/build/Build/Products/Release/
       run: |
-        zip -ur *.zip dSYM/
+        if [ -d dSYM ]; then zip -ur *.zip dSYM/; else echo "no dSYM (Package 阶段未生成), 跳过"; fi
+        ls -l
     - name: Zip Debug
       working-directory: ${{ github.workspace }}/build/Build/Products/Debug/
       run: |
