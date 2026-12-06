@@ -7,9 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		286587BD24C13D9600E74848 /* RMISMBus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4560F0B247F406F0009CBE0 /* RMISMBus.cpp */; };
-		286587C224C13D9600E74848 /* RMITransport.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A4560EEB247F32600009CBE0 /* RMITransport.hpp */; };
-		286587D924C13EAD00E74848 /* RMISMBus.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 286587AE24C13D0B00E74848 /* RMISMBus.hpp */; };
 		288561F626E80CDC00C7CBFA /* RMITrackpadFunction.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 288561F426E80CDC00C7CBFA /* RMITrackpadFunction.cpp */; };
 		288561F726E80CDC00C7CBFA /* RMITrackpadFunction.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 288561F526E80CDC00C7CBFA /* RMITrackpadFunction.hpp */; };
 		288561FE26E80D1400C7CBFA /* RMIFunction.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 288561FC26E80D1400C7CBFA /* RMIFunction.hpp */; };
@@ -23,7 +20,6 @@
 		6FA2918D26EDC41000496388 /* RMIGPIOFunction.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 6FA2918B26EDC41000496388 /* RMIGPIOFunction.hpp */; };
 		A41323E82492077C00907B0D /* RMIConfiguration.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A41323E62492077C00907B0D /* RMIConfiguration.cpp */; };
 		A41323E92492077C00907B0D /* RMIConfiguration.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A41323E72492077C00907B0D /* RMIConfiguration.hpp */; };
-		A43A3A5624B4F58500B9A714 /* VoodooSMBusDeviceNub.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A43A3A5524B4F58500B9A714 /* VoodooSMBusDeviceNub.hpp */; };
 		A4560EE0247F2A660009CBE0 /* RMIBus.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A4560ED6247F2A650009CBE0 /* RMIBus.hpp */; };
 		A4560EE5247F2A660009CBE0 /* RMIBus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4560EDB247F2A660009CBE0 /* RMIBus.cpp */; };
 		A4560EE7247F2A660009CBE0 /* LinuxCompat.h in Headers */ = {isa = PBXBuildFile; fileRef = A4560EDD247F2A660009CBE0 /* LinuxCompat.h */; };
@@ -43,13 +39,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		286587DC24C1426600E74848 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A4560EBE247F29EC0009CBE0 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 286587AF24C13D9600E74848;
-			remoteInfo = RMISMBus;
-		};
 		6F4B4AA824C1AEEA0018F1F0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A4560EBE247F29EC0009CBE0 /* Project object */;
@@ -63,9 +52,6 @@
 		2826E66D24FEE22E008F04F4 /* RMILogging.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RMILogging.h; sourceTree = "<group>"; };
 		283DDAD6251D7E89007F45E0 /* libkmod.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libkmod.a; path = MacKernelSDK/Library/x86_64/libkmod.a; sourceTree = "<group>"; };
 		2850FFBC24904435000FA6BC /* PS2.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PS2.hpp; sourceTree = "<group>"; };
-		286587AE24C13D0B00E74848 /* RMISMBus.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RMISMBus.hpp; sourceTree = "<group>"; };
-		286587D724C13D9600E74848 /* RMISMBus.kext */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RMISMBus.kext; sourceTree = BUILT_PRODUCTS_DIR; };
-		286587D824C13D9600E74848 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		288561F426E80CDC00C7CBFA /* RMITrackpadFunction.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RMITrackpadFunction.cpp; sourceTree = "<group>"; };
 		288561F526E80CDC00C7CBFA /* RMITrackpadFunction.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RMITrackpadFunction.hpp; sourceTree = "<group>"; };
 		288561FC26E80D1400C7CBFA /* RMIFunction.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RMIFunction.hpp; sourceTree = "<group>"; };
@@ -78,7 +64,6 @@
 		6FA2918B26EDC41000496388 /* RMIGPIOFunction.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RMIGPIOFunction.hpp; sourceTree = "<group>"; };
 		A41323E62492077C00907B0D /* RMIConfiguration.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = RMIConfiguration.cpp; sourceTree = "<group>"; };
 		A41323E72492077C00907B0D /* RMIConfiguration.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = RMIConfiguration.hpp; sourceTree = "<group>"; };
-		A43A3A5524B4F58500B9A714 /* VoodooSMBusDeviceNub.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; name = VoodooSMBusDeviceNub.hpp; path = Dependencies/VoodooSMBus/VoodooSMBus/VoodooSMBusDeviceNub.hpp; sourceTree = "<group>"; };
 		A4560EC7247F29EC0009CBE0 /* VoodooRMI.kext */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VoodooRMI.kext; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4560ECE247F29EC0009CBE0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A4560ED6247F2A650009CBE0 /* RMIBus.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = RMIBus.hpp; sourceTree = "<group>"; };
@@ -95,7 +80,6 @@
 		A4560F04247F38670009CBE0 /* VoodooInputMessages.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VoodooInputMessages.h; path = VoodooInput/Debug/VoodooInput.kext/Contents/Resources/VoodooInputMultitouch/VoodooInputMessages.h; sourceTree = "<group>"; };
 		A4560F05247F38670009CBE0 /* VoodooInputTransducer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VoodooInputTransducer.h; path = VoodooInput/Debug/VoodooInput.kext/Contents/Resources/VoodooInputMultitouch/VoodooInputTransducer.h; sourceTree = "<group>"; };
 		A4560F06247F38670009CBE0 /* VoodooInputEvent.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = VoodooInputEvent.h; path = VoodooInput/Debug/VoodooInput.kext/Contents/Resources/VoodooInputMultitouch/VoodooInputEvent.h; sourceTree = "<group>"; };
-		A4560F0B247F406F0009CBE0 /* RMISMBus.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RMISMBus.cpp; sourceTree = "<group>"; };
 		EE83B6CF2989D9040025DF3A /* RMIBusPDT.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RMIBusPDT.cpp; sourceTree = "<group>"; };
 		EE83B6D9298B1B3F0025DF3A /* RMIPowerStates.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RMIPowerStates.h; sourceTree = "<group>"; };
 		EE83B709298C76380025DF3A /* RMIMessages.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RMIMessages.h; sourceTree = "<group>"; };
@@ -103,14 +87,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		286587BE24C13D9600E74848 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				6F7B0EFD25303F64001616D6 /* libkmod.a in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		6F4B4A8A24C1A0B80018F1F0 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -136,16 +112,6 @@
 				283DDAD6251D7E89007F45E0 /* libkmod.a */,
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		286587DB24C13F5D00E74848 /* SMBus */ = {
-			isa = PBXGroup;
-			children = (
-				286587D824C13D9600E74848 /* Info.plist */,
-				286587AE24C13D0B00E74848 /* RMISMBus.hpp */,
-				A4560F0B247F406F0009CBE0 /* RMISMBus.cpp */,
-			);
-			path = SMBus;
 			sourceTree = "<group>";
 		};
 		288561F326E80C7E00C7CBFA /* Input */ = {
@@ -195,7 +161,6 @@
 			isa = PBXGroup;
 			children = (
 				A4560EC7247F29EC0009CBE0 /* VoodooRMI.kext */,
-				286587D724C13D9600E74848 /* RMISMBus.kext */,
 				6F4B4A8D24C1A0B80018F1F0 /* RMII2C.kext */,
 			);
 			name = Products;
@@ -221,7 +186,6 @@
 			isa = PBXGroup;
 			children = (
 				6F4B4A8E24C1A0B80018F1F0 /* I2C */,
-				286587DB24C13F5D00E74848 /* SMBus */,
 				A4560EEB247F32600009CBE0 /* RMITransport.hpp */,
 			);
 			path = Transports;
@@ -244,7 +208,6 @@
 		A4560F02247F381B0009CBE0 /* Headers */ = {
 			isa = PBXGroup;
 			children = (
-				A43A3A5524B4F58500B9A714 /* VoodooSMBusDeviceNub.hpp */,
 				A4560F03247F38660009CBE0 /* MultitouchHelpers.h */,
 				6F4B4A9B24C1A4010018F1F0 /* VoodooI2CDeviceNub.hpp */,
 				A4560F06247F38670009CBE0 /* VoodooInputEvent.h */,
@@ -275,15 +238,6 @@
 /* End PBXGroup section */
 
 /* Begin PBXHeadersBuildPhase section */
-		286587BF24C13D9600E74848 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				286587C224C13D9600E74848 /* RMITransport.hpp in Headers */,
-				286587D924C13EAD00E74848 /* RMISMBus.hpp in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		6F4B4A8824C1A0B80018F1F0 /* Headers */ = {
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
@@ -307,7 +261,6 @@
 				6FA2918D26EDC41000496388 /* RMIGPIOFunction.hpp in Headers */,
 				A4560F09247F38670009CBE0 /* VoodooInputTransducer.h in Headers */,
 				A4560F07247F38670009CBE0 /* MultitouchHelpers.h in Headers */,
-				A43A3A5624B4F58500B9A714 /* VoodooSMBusDeviceNub.hpp in Headers */,
 				A4560EFB247F32760009CBE0 /* F30.hpp in Headers */,
 				A4560F08247F38670009CBE0 /* VoodooInputMessages.h in Headers */,
 				A4560F0A247F38670009CBE0 /* VoodooInputEvent.h in Headers */,
@@ -318,24 +271,6 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
-		286587AF24C13D9600E74848 /* RMISMBus */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 286587D424C13D9600E74848 /* Build configuration list for PBXNativeTarget "RMISMBus" */;
-			buildPhases = (
-				286587BF24C13D9600E74848 /* Headers */,
-				286587B324C13D9600E74848 /* Sources */,
-				286587BE24C13D9600E74848 /* Frameworks */,
-				286587D224C13D9600E74848 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = RMISMBus;
-			productName = VoodooRMI;
-			productReference = 286587D724C13D9600E74848 /* RMISMBus.kext */;
-			productType = "com.apple.product-type.kernel-extension";
-		};
 		6F4B4A8C24C1A0B80018F1F0 /* RMII2C */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6F4B4A9624C1A0B80018F1F0 /* Build configuration list for PBXNativeTarget "RMII2C" */;
@@ -368,7 +303,6 @@
 			);
 			dependencies = (
 				6F4B4AA924C1AEEA0018F1F0 /* PBXTargetDependency */,
-				286587DD24C1426600E74848 /* PBXTargetDependency */,
 			);
 			name = VoodooRMI;
 			productName = VoodooRMI;
@@ -406,20 +340,12 @@
 			projectRoot = "";
 			targets = (
 				A4560EC6247F29EC0009CBE0 /* VoodooRMI */,
-				286587AF24C13D9600E74848 /* RMISMBus */,
 				6F4B4A8C24C1A0B80018F1F0 /* RMII2C */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		286587D224C13D9600E74848 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		6F4B4A8B24C1A0B80018F1F0 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -461,14 +387,6 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		286587B324C13D9600E74848 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				286587BD24C13D9600E74848 /* RMISMBus.cpp in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		6F4B4A8924C1A0B80018F1F0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -496,11 +414,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		286587DD24C1426600E74848 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 286587AF24C13D9600E74848 /* RMISMBus */;
-			targetProxy = 286587DC24C1426600E74848 /* PBXContainerItemProxy */;
-		};
 		6F4B4AA924C1AEEA0018F1F0 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 6F4B4A8C24C1A0B80018F1F0 /* RMII2C */;
@@ -509,56 +422,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		286587D524C13D9600E74848 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ANALYZER_DEADCODE_DEADSTORES = NO;
-				CLANG_ANALYZER_DIVIDE_BY_ZERO = NO;
-				CLANG_ANALYZER_NULL_DEREFERENCE = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
-				COMBINE_HIDPI_IMAGES = YES;
-				CONFIGURATION_BUILD_DIR = "$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)/VoodooRMI.kext/Contents/PlugIns";
-				CURRENT_PROJECT_VERSION = 1.0.0d1;
-				DEVELOPMENT_TEAM = "";
-				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/VoodooInput/Debug/VoodooInput.kext/Contents/Resources",
-					"$(PROJECT_DIR)/Dependencies/VoodooTrackpoint/VoodooTrackpoint",
-				);
-				INFOPLIST_FILE = VoodooRMI/Transports/SMBus/Info.plist;
-				MODULE_NAME = com.1Revenger1.VoodooRMI;
-				MODULE_VERSION = 1.0.0d1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.1Revenger1.RMISMBus;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
-				RUN_CLANG_STATIC_ANALYZER = YES;
-				WRAPPER_EXTENSION = kext;
-			};
-			name = Debug;
-		};
-		286587D624C13D9600E74848 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
-				COMBINE_HIDPI_IMAGES = YES;
-				CONFIGURATION_BUILD_DIR = "$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)/VoodooRMI.kext/Contents/PlugIns";
-				CURRENT_PROJECT_VERSION = 1.0.0d1;
-				DEVELOPMENT_TEAM = "";
-				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/VoodooInput/Debug/VoodooInput.kext/Contents/Resources",
-					"$(PROJECT_DIR)/Dependencies/VoodooTrackpoint/VoodooTrackpoint",
-				);
-				INFOPLIST_FILE = VoodooRMI/Transports/SMBus/Info.plist;
-				MODULE_NAME = com.1Revenger1.VoodooRMI;
-				MODULE_VERSION = 1.0.0d1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.1Revenger1.RMISMBus;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
-				WRAPPER_EXTENSION = kext;
-			};
-			name = Release;
-		};
 		6F4B4A9424C1A0B80018F1F0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -789,15 +652,6 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		286587D424C13D9600E74848 /* Build configuration list for PBXNativeTarget "RMISMBus" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				286587D524C13D9600E74848 /* Debug */,
-				286587D624C13D9600E74848 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		6F4B4A9624C1A0B80018F1F0 /* Build configuration list for PBXNativeTarget "RMII2C" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

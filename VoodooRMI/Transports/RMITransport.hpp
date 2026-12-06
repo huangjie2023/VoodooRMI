@@ -14,7 +14,6 @@
 #include <IOKit/IOLib.h>
 #include <IOKit/IOService.h>
 
-#define kIOMessageVoodooSMBusHostNotify     iokit_vendor_specific_msg(420)
 #define kIOMessageRMI4ResetHandler          iokit_vendor_specific_msg(423)
 #define kIOMessageRMI4Sleep                 iokit_vendor_specific_msg(424)
 #define kIOMessageRMI4Resume                iokit_vendor_specific_msg(425)

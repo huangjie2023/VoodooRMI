@@ -10,8 +10,8 @@
   * Copyright (c) 2011 Unixphere
   */
 
-#ifndef RMISMBus_h
-#define RMISMBus_h
+#ifndef RMII2C_h
+#define RMII2C_h
 
 #include "RMITransport.hpp"
 #include "VoodooI2CDeviceNub.hpp"
