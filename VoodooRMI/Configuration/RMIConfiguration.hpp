@@ -52,6 +52,10 @@ struct RmiConfiguration {
     /* RMI2DSensor */
     uint32_t forceTouchMinPressure {80};
     uint32_t minYDiffGesture {200};
+    // z 上限：超过即判为手掌丢弃（原为编译期常量 140，此处改为可配置）
+    uint32_t maxZ {140};
+    // 压力/接触宽度缩放百分比：width = z * widthScale / 100（默认 50 即原 z/2.0）
+    uint32_t widthScale {50};
     // Time units are in milliseconds
     uint64_t disableWhileTypingTimeout {2000};
     uint64_t disableWhileTrackpointTimeout {2000};

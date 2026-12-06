@@ -1,0 +1,65 @@
+name: build-kext
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+      - 'patch/**'
+
+jobs:
+  build:
+    runs-on: macos-13
+    timeout-minutes: 40
+    steps:
+      - name: Checkout (含子模块)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: 环境信息
+        run: |
+          xcodebuild -version
+          sw_vers
+
+      - name: 编译 VoodooRMI
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project VoodooRMI.xcodeproj \
+            -scheme VoodooRMI \
+            -configuration Release \
+            -derivedDataPath build \
+            ARCHS=x86_64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tail -60
+
+      - name: 定位产物
+        run: |
+          echo "=== kext 列表 ==="
+          find build -name "VoodooRMI.kext" -maxdepth 8 -print
+          KEXT=$(find build -name "VoodooRMI.kext" -maxdepth 8 | head -1)
+          echo "KEXT=$KEXT"
+          echo "KEXT_PATH=$KEXT" >> $GITHUB_ENV
+          test -d "$KEXT"
+
+      - name: ad-hoc 签名
+        run: |
+          codesign -f -s - --deep "$KEXT_PATH" || true
+          codesign -dv --verbose=2 "$KEXT_PATH" 2>&1 | head -10 || true
+
+      - name: 打包
+        run: |
+          cd "$(dirname "$KEXT_PATH")"
+          zip -qry "$GITHUB_WORKSPACE/VoodooRMI-kext.zip" "$(basename "$KEXT_PATH")"
+          unzip -l "$GITHUB_WORKSPACE/VoodooRMI-kext.zip" | head -20
+
+      - name: 上传 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoodooRMI-kext
+          path: VoodooRMI-kext.zip
+          retention-days: 7

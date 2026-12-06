@@ -177,7 +177,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
             
         transducer.isTransducerActive = true;
         transducer.previousCoordinates = transducer.currentCoordinates;
-        transducer.currentCoordinates.width = obj.z / 2.0;
+        transducer.currentCoordinates.width = obj.z * cfgToPercent(conf.widthScale);
         transducer.timestamp = report->timestamp;
         
         transducer.currentCoordinates.x = obj.x;
@@ -207,7 +207,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
             }
                 /* fall through */
             case RMI_FINGER_VALID:
-                if (obj.z > RMI_2D_MAX_Z ||
+                if (obj.z > conf.maxZ ||
                     obj.wx > conf.palmRejectionMaxObjWidth ||
                     obj.wy > conf.palmRejectionMaxObjHeight ||
                     obj.type == RMI_2D_OBJECT_INACCURATE) {
