@@ -34,6 +34,8 @@
 				<integer>90</integer>
 				<key>ForceTouchType</key>
 				<integer>1</integer>
+				<key>MaxZ</key>
+				<integer>140</integer>
 				<key>MinYDiffThumbDetection</key>
 				<integer>200</integer>
 				<key>PalmRejectionHeight</key>
@@ -50,6 +52,8 @@
 				<integer>30</integer>
 				<key>TrackpointScrollMultiplierY</key>
 				<integer>30</integer>
+				<key>WidthScale</key>
+				<integer>50</integer>
 			</dict>
 			<key>IOClass</key>
 			<string>RMIBus</string>
