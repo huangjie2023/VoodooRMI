@@ -224,6 +224,7 @@ void RMIBus::updateConfiguration(OSDictionary* dictionary) {
     update |= Configuration::loadUInt32Configuration(dictionary, "ForceTouchHoldFrames", &conf.forceTouchHoldFrames);
     update |= Configuration::loadUInt32Configuration(dictionary, "ForceTouchConfirmFrames", &conf.forceTouchConfirmFrames);
     update |= Configuration::loadUInt32Configuration(dictionary, "ForceTouchConfirmWindow", &conf.forceTouchConfirmWindow);
+    update |= Configuration::loadBoolConfiguration(dictionary, "ForceTouchRequireNoButton", &conf.forceTouchRequireNoButton);
     update |= Configuration::loadUInt32Configuration(dictionary, "ForceTouchType", reinterpret_cast<UInt32 *>(&conf.forceTouchType));
     update |= Configuration::loadUInt32Configuration(dictionary, "MinYDiffThumbDetection", &conf.minYDiffGesture);
     update |= Configuration::loadUInt32Configuration(dictionary, "MaxZ", &conf.maxZ);

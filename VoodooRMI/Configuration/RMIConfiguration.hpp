@@ -66,6 +66,12 @@ struct RmiConfiguration {
     uint32_t forceTouchConfirmFrames {3};
     // 确认窗口跨度（帧数）：超过则清零重计，防止慢速滑动中零星抖动凑够连续帧。
     uint32_t forceTouchConfirmWindow {12};
+    // 物理键已按下时是否禁止「新进入」压力态。
+    // 拖窗口/拖选文字时 clickpadState 恒为 true，而拖动本身会让 z 升到 76~83，
+    // 若此时进入 FORCE_TOUCH 并输出满压，会和按键事件打架：表现为拖动中指针黏住、
+    // 松手后仍不释放。true 表示拖动过程中不介入压力，只在「未按键的纯按压」时触发。
+    // 注意：只拦「进入」，不影响已进入压力态后按键按下（那正是 Force Click 的用法）。
+    bool forceTouchRequireNoButton {true};
     // z 诊断日志的节流间隔（毫秒），0 表示关闭。
     // 开启后用 `log stream --predicate 'eventMessage CONTAINS "RMITP"'` 抓取真实 z 分布。
     uint32_t debugZInterval {0};

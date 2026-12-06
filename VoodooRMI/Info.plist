@@ -42,6 +42,8 @@
 				<integer>3</integer>
 				<key>ForceTouchConfirmWindow</key>
 				<integer>12</integer>
+				<key>ForceTouchRequireNoButton</key>
+				<true/>
 				<key>ForceTouchType</key>
 				<integer>2</integer>
 				<key>MaxZ</key>

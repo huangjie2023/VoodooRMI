@@ -221,8 +221,11 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 // Force touch emulation only works with clickpads (button underneath trackpad)
                 // Lock finger in place and in force touch until lifted
                 // Checks for VALID input before registering as force touch
-                // 连续帧确认：z 需连续 N 帧超过门槛才进入，滤掉起手/抬手的瞬时尖峰。
-                if (confirmForceTouch(i, obj.z) && fingerState[i] == RMI_FINGER_VALID) {
+                // 拖动中（物理键已按下）不介入压力：否则满压脉冲与按键事件打架，
+                // 表现为拖动发黏、松手后指针不释放。
+                if (conf.forceTouchRequireNoButton && clickpadState) {
+                    forceTouchConfirmCount[i] = 0;
+                } else if (confirmForceTouch(i, obj.z) && fingerState[i] == RMI_FINGER_VALID) {
                     fingerState[i] = RMI_FINGER_FORCE_TOUCH;
                     forceTouchFrames[i] = 0;
                     forceTouchConfirmCount[i] = 0;
