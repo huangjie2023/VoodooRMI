@@ -183,6 +183,17 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
         transducer.currentCoordinates.x = obj.x;
         transducer.currentCoordinates.y = data.maxY - obj.y;
         
+        // 打字中：把所有触摸一律降级为手掌（INVALID）。
+        // discardRegions 原先只用于禁止多指手势，普通触摸仍照常参与光标移动与点击，
+        // 所以键盘输入时掌根或拇指边缘碰到板面，光标就会乱跳、顺手拖选一段文本，
+        // 后续按键再覆盖掉选中内容，看起来就像「把刚输入的字全删了」。
+        // 判成 INVALID 后下游会以 kMT2FingerTypePalm 上报，系统本就会忽略这类触点。
+        if (discardRegions) {
+            fingerState[i] = RMI_FINGER_INVALID;
+            forceTouchFrames[i] = 0;
+            forceTouchConfirmCount[i] = 0;
+        }
+        
         switch (fingerState[i]) {
             case RMI_FINGER_LIFTED:
                 fingerState[i] = RMI_FINGER_STARTED_IN_ZONE;
@@ -207,9 +218,12 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
             }
                 /* fall through */
             case RMI_FINGER_VALID:
+                // 0xFF 是这两个阈值的历史默认值，含义是「不启用」。
+                // wx/wy 本身是 UInt8，直接拿 > 0xFF 比较永远不成立，
+                // 所以这两项手掌判定此前是死代码，只有 maxZ 和 INACCURATE 在起作用。
                 if (obj.z > conf.maxZ ||
-                    obj.wx > conf.palmRejectionMaxObjWidth ||
-                    obj.wy > conf.palmRejectionMaxObjHeight ||
+                    (conf.palmRejectionMaxObjWidth != 0xFF && obj.wx > conf.palmRejectionMaxObjWidth) ||
+                    (conf.palmRejectionMaxObjHeight != 0xFF && obj.wy > conf.palmRejectionMaxObjHeight) ||
                     obj.type == RMI_2D_OBJECT_INACCURATE) {
                     
                     fingerState[i] = RMI_FINGER_INVALID;
@@ -327,6 +341,8 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 host->setProperty("DBG_PR", (unsigned long long) inputEvent.transducers[0].currentCoordinates.pressure, 8);
                 host->setProperty("DBG_BTN", (unsigned long long) (clickpadState ? 1 : 0), 8);
                 host->setProperty("DBG_CF", (unsigned long long) forceTouchConfirmCount[0], 8);
+                // 打字屏蔽状态：1 表示当前帧处于「刚有按键按下」的时间窗内，触摸会被降级为手掌
+                host->setProperty("DBG_TYPING", (unsigned long long) (discardRegions ? 1 : 0), 8);
             }
         }
     }
