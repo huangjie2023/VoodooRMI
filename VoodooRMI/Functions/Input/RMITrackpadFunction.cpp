@@ -176,6 +176,11 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
             continue;
         }
         
+        // 先算本帧相对上一帧的移动量，再更新 previousCoordinates。
+        // 解冻判定必须用它，否则 previous 已被覆盖成 current，dx/dy 恒为 0。
+        int frameDx = abs((int) transducer.currentCoordinates.x - (int) obj.x);
+        int frameDy = abs((int) transducer.currentCoordinates.y - (int) (data.maxY - obj.y));
+
         transducer.isTransducerActive = true;
         transducer.previousCoordinates = transducer.currentCoordinates;
         transducer.currentCoordinates.width = obj.z * cfgToPercent(conf.widthScale);
@@ -281,13 +286,16 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                 // 没有这一步时，打完字紧接着用触控板，同一批触点会一直“死”到抬手，
                 // 体感就是触控板莫名很迟钝、要抬起来重放才行。
                 if (typingInvalid[i] && !discardRegions && obj.z <= conf.maxZ) {
-                    int dx = abs((int) transducer.currentCoordinates.x - (int) transducer.previousCoordinates.x);
-                    int dy = abs((int) transducer.currentCoordinates.y - (int) transducer.previousCoordinates.y);
-                    if (dx >= RMI_2D_UNLOCK_VEL || dy >= RMI_2D_UNLOCK_VEL) {
+                    if (frameDx >= RMI_2D_UNLOCK_VEL || frameDy >= RMI_2D_UNLOCK_VEL) {
                         typingInvalid[i] = false;
                         forceTouchFrames[i] = 0;
                         forceTouchConfirmCount[i] = 0;
                         transducer.previousCoordinates = transducer.currentCoordinates;
+                        // 解锁后清掉之前的 Palm 标记，让第二循环重新分配正常手指类型
+                        if (transducer.fingerType != kMT2FingerTypeUndefined)
+                            freeFingerTypes[transducer.fingerType] = true;
+                        transducer.fingerType = kMT2FingerTypeUndefined;
+                        freeFingerTypes[kMT2FingerTypePalm] = true;
                         fingerState[i] = checkInZone(transducer) ? RMI_FINGER_STARTED_IN_ZONE : RMI_FINGER_VALID;
                     }
                 }
@@ -334,12 +342,24 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
         }
         
         if (trans.isTransducerActive) {
-            if (trans.fingerType == kMT2FingerTypeUndefined) {
+            if (trans.fingerType == kMT2FingerTypeUndefined ||
+                trans.fingerType == kMT2FingerTypePalm) {
                 trans.fingerType = getFingerType();
             }
+        } else if (fingerState[i] == RMI_FINGER_INVALID) {
+            // 被丢弃的触点必须明确标成 Palm：否则 VoodooInput 会把 State=Stop
+            // 但类型未定义的触点原样发给 macOS，多指手势状态机会把它算成一根手指
+            // （两指滚动 + 一个掌缘 INVALID = 三指手势）。
+            if (trans.fingerType != kMT2FingerTypeUndefined &&
+                trans.fingerType != kMT2FingerTypePalm) {
+                freeFingerTypes[trans.fingerType] = true;
+            }
+            trans.fingerType = kMT2FingerTypePalm;
+            freeFingerTypes[kMT2FingerTypePalm] = false;
         } else {
             // Free finger
-            freeFingerTypes[trans.fingerType] = true;
+            if (trans.fingerType != kMT2FingerTypeUndefined)
+                freeFingerTypes[trans.fingerType] = true;
             trans.fingerType = kMT2FingerTypeUndefined;
         }
     }
@@ -476,8 +496,10 @@ void RMITrackpadFunction::invalidateFingers() {
             fingerState[i] == RMI_FINGER_INVALID)
             continue;
         
-        if (checkInZone(finger) > 0)
+        if (checkInZone(finger) > 0) {
             fingerState[i] = RMI_FINGER_INVALID;
+            typingInvalid[i] = true;
+        }
     }
 }
 
