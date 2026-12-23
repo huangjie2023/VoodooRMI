@@ -19,6 +19,9 @@ OSDefineMetaClassAndStructors(RMITrackpadFunction, RMIFunction)
 #define RMI_2D_MAX_Z 140
 #define RMI_2D_MIN_ZONE_VEL 10
 #define RMI_2D_MIN_ZONE_Y_VEL 6
+// 打字时间窗过期后，被锁成 INVALID 的触点至少移动这么多原始坐标才允许“解冻”
+// （maxX=10200，12 约等于横向 0.12%/帧，抖动达不到，故意滑动一定超过）
+#define RMI_2D_UNLOCK_VEL 12
 #define RMI_MT2_MAX_PRESSURE 255
 #define cfgToPercent(val) ((double) val / 100.0)
 
@@ -141,7 +144,6 @@ size_t RMITrackpadFunction::checkInZone(VoodooInputTransducer &obj) {
  */
 void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
 {
-    int validFingerCount = 0;
     const RmiConfiguration &conf = getConfiguration();
     
     bool discardRegions = (report->timestamp - lastKeyboardTS) < (conf.disableWhileTypingTimeout * MILLI_TO_NANO);
@@ -164,6 +166,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
         // Finger lifted, make finger valid
         if (!isValidObj) {
             fingerState[i] = RMI_FINGER_LIFTED;
+            typingInvalid[i] = false;
             forceTouchFrames[i] = 0;
             forceTouchConfirmCount[i] = 0;
             // 抬指必须把压力归零。FORCE_TOUCH 期间 pressure 是满值，残留在
@@ -173,8 +176,6 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
             continue;
         }
         
-        validFingerCount++;
-            
         transducer.isTransducerActive = true;
         transducer.previousCoordinates = transducer.currentCoordinates;
         transducer.currentCoordinates.width = obj.z * cfgToPercent(conf.widthScale);
@@ -187,8 +188,14 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
         // discardRegions 原先只用于禁止多指手势，普通触摸仍照常参与光标移动与点击，
         // 所以键盘输入时掌根或拇指边缘碰到板面，光标就会乱跳、顺手拖选一段文本，
         // 后续按键再覆盖掉选中内容，看起来就像「把刚输入的字全删了」。
-        // 判成 INVALID 后下游会以 kMT2FingerTypePalm 上报，系统本就会忽略这类触点。
+        // 判成 INVALID 后不再作为有效触点上报（isTransducerActive=false），系统看到的是触点结束。
+        // 同时记下 typingInvalid：仅因打字时间窗被锁住的“本来合法的手指”，窗口过期后
+        // 允许凭明确的移动解冻（见 case RMI_FINGER_INVALID），静止的掌根依旧保持 INVALID。
         if (discardRegions) {
+            typingInvalid[i] = !(obj.z > conf.maxZ ||
+                                 (conf.palmRejectionMaxObjWidth != 0xFF && obj.wx > conf.palmRejectionMaxObjWidth) ||
+                                 (conf.palmRejectionMaxObjHeight != 0xFF && obj.wy > conf.palmRejectionMaxObjHeight) ||
+                                 obj.type == RMI_2D_OBJECT_INACCURATE);
             fingerState[i] = RMI_FINGER_INVALID;
             forceTouchFrames[i] = 0;
             forceTouchConfirmCount[i] = 0;
@@ -227,6 +234,7 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                     obj.type == RMI_2D_OBJECT_INACCURATE) {
                     
                     fingerState[i] = RMI_FINGER_INVALID;
+                    typingInvalid[i] = false; // 手掌/超宽：锁到抬指，不走打字解冻
                 }
                 
                 // Force touch emulation only works with clickpads (button underneath trackpad)
@@ -268,10 +276,28 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
             case RMI_FINGER_INVALID:
                 // 被判定为手掌或超宽触摸时不该带任何压力，否则残值会一路发到系统
                 transducer.currentCoordinates.pressure = 0;
+                // 仅因打字时间窗被锁住的触点：窗口过期后若出现明确移动，解冻并重新走
+                // 正常的区域/有效性判定；静止不动的（掌根搭在板上）继续 INVALID 直到抬指。
+                // 没有这一步时，打完字紧接着用触控板，同一批触点会一直“死”到抬手，
+                // 体感就是触控板莫名很迟钝、要抬起来重放才行。
+                if (typingInvalid[i] && !discardRegions && obj.z <= conf.maxZ) {
+                    int dx = abs((int) transducer.currentCoordinates.x - (int) transducer.previousCoordinates.x);
+                    int dy = abs((int) transducer.currentCoordinates.y - (int) transducer.previousCoordinates.y);
+                    if (dx >= RMI_2D_UNLOCK_VEL || dy >= RMI_2D_UNLOCK_VEL) {
+                        typingInvalid[i] = false;
+                        forceTouchFrames[i] = 0;
+                        forceTouchConfirmCount[i] = 0;
+                        transducer.previousCoordinates = transducer.currentCoordinates;
+                        fingerState[i] = checkInZone(transducer) ? RMI_FINGER_STARTED_IN_ZONE : RMI_FINGER_VALID;
+                    }
+                }
                 break;
         }
         
-        transducer.isTransducerActive = fingerState[i] != RMI_FINGER_STARTED_IN_ZONE && fingerState[i] != RMI_FINGER_LIFTED;
+        // 只有真正会交给系统的手指才算“有效”。INVALID（手掌、超宽、打字窗内）与
+        // STARTED_IN_ZONE（拒绝带待定）都不能算，否则下游多指判定会被它们骗到。
+        transducer.isTransducerActive = fingerState[i] == RMI_FINGER_VALID ||
+                                        fingerState[i] == RMI_FINGER_FORCE_TOUCH;
         
         IOLogDebug("Finger num: %d (%s) (%d, %d) [Z: %u WX: %u WY: %u FingerType: %d Pressure: %d]",
                    i,
@@ -282,11 +308,21 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
                    );
     }
     
-    if (validFingerCount >= 4 && freeFingerTypes[kMT2FingerTypeThumb]) {
+    // 只统计状态机跑完后真正有效的手指（VALID / FORCE_TOUCH）。
+    // 原先是见到 FINGER 类型就计数，把刚被判成 INVALID 的触点（手掌、z 超限、
+    // 打字窗内降级）和拒绝带里的待定触点也算了进去：两指滚动 + 一个被丢弃的掌缘
+    // 就会凑成 3，isGesture 成立并把拒绝带触点激活成“第三指” → 两指滚动被识别成三指手势。
+    int activeFingerCount = 0;
+    for (size_t i = 0; i < maxIdx; i++) {
+        if (fingerState[i] == RMI_FINGER_VALID || fingerState[i] == RMI_FINGER_FORCE_TOUCH)
+            activeFingerCount++;
+    }
+    
+    if (activeFingerCount >= 4 && freeFingerTypes[kMT2FingerTypeThumb]) {
         setThumbFingerType(maxIdx, report);
     }
     
-    bool isGesture = !discardRegions && validFingerCount > 2;
+    bool isGesture = !discardRegions && activeFingerCount > 2;
     
     // Second loop to get finger type and allow gestures
     for (size_t i = 0; i < maxIdx; i++) {
@@ -300,11 +336,6 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
         if (trans.isTransducerActive) {
             if (trans.fingerType == kMT2FingerTypeUndefined) {
                 trans.fingerType = getFingerType();
-            }
-            
-            if (fingerState[i] == RMI_FINGER_INVALID) {
-                freeFingerTypes[trans.fingerType] = true;
-                trans.fingerType = kMT2FingerTypePalm;
             }
         } else {
             // Free finger
@@ -334,6 +365,8 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
             if (host != nullptr) {
                 auto &o0 = report->objs[0];
                 host->setProperty("DBG_N", (unsigned long long) maxIdx, 8);
+                host->setProperty("DBG_X", (unsigned long long) o0.x, 8);
+                host->setProperty("DBG_Y", (unsigned long long) o0.y, 8);
                 host->setProperty("DBG_Z", (unsigned long long) o0.z, 8);
                 host->setProperty("DBG_WX", (unsigned long long) o0.wx, 8);
                 host->setProperty("DBG_WY", (unsigned long long) o0.wy, 8);
@@ -352,10 +385,10 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
     // 表现为松开手指后指针仍粘着不放、要把物理键再按一遍才能恢复。
     // 手指全部离开时按键状态已不可信，这里直接复位；发送时再要求确有手指，
     // 双保险确保「没有手指就绝不会报出按键按下」。
-    if (validFingerCount == 0)
+    if (activeFingerCount == 0)
         clickpadState = false;
 
-    inputEvent.transducers[0].isPhysicalButtonDown = clickpadState && validFingerCount > 0;
+    inputEvent.transducers[0].isPhysicalButtonDown = clickpadState && activeFingerCount > 0;
     inputEvent.contact_count = maxIdx;
     inputEvent.timestamp = report->timestamp;
     

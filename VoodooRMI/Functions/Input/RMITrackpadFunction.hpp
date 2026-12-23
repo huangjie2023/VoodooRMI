@@ -92,8 +92,11 @@ private:
     RMI2DSensorZone rejectZones[3];
     Rmi2DSensorData data;
     
-    bool freeFingerTypes[kMT2FingerTypeCount];
+    // 多留一个槽给 kMT2FingerTypePalm（= kMT2FingerTypeCount），避免 freeFingerTypes[Palm] 越界写
+    bool freeFingerTypes[kMT2FingerTypeCount + 1];
     finger_state fingerState[MAX_FINGERS];
+    // 仅因打字时间窗被锁成 INVALID 的触点标记：窗口过期后可凭移动解冻
+    bool typingInvalid[MAX_FINGERS] {};
     bool clickpadState {false};
     bool trackpadEnable {true};
     
