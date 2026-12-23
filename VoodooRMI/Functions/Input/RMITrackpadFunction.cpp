@@ -176,8 +176,8 @@ void RMITrackpadFunction::handleReport(RMI2DSensorReport *report)
             continue;
         }
         
-        // 先算本帧相对上一帧的移动量，再更新 previousCoordinates。
-        // 解冻判定必须用它，否则 previous 已被覆盖成 current，dx/dy 恒为 0。
+        // 此时 currentCoordinates 仍是上一帧的值，先算出本帧位移，
+        // 再把它保存到 previousCoordinates（下面才写入本帧坐标）。
         int frameDx = abs((int) transducer.currentCoordinates.x - (int) obj.x);
         int frameDy = abs((int) transducer.currentCoordinates.y - (int) (data.maxY - obj.y));
 
