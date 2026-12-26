@@ -160,12 +160,9 @@ IOReturn RMIBus::message(UInt32 type, IOService *provider, void *argument) {
 }
 
 void RMIBus::notify(UInt32 type, void *argument) {
-    // 本构建已移除 trackpoint 硬件（F03/F17），不存在第二个接收者。
-    if (type == kHandleRMIClickpadSet ||
-        type == kHandleRMITrackpoint) {
-        
+    // 本构建已移除 trackpoint 硬件（F03/F17），F30 只发送 clickpad 状态。
+    if (type == kHandleRMIClickpadSet)
         messageClient(type, trackpadFunction, argument);
-    }
 }
 
 void RMIBus::stop(IOService *provider) {

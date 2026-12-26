@@ -20,7 +20,6 @@ enum {
 // RMI Bus message types
 enum {
     kHandleRMIClickpadSet = iokit_vendor_specific_msg(2046),
-    kHandleRMITrackpoint = iokit_vendor_specific_msg(2047),
     kHandleRMITrackpointButton = iokit_vendor_specific_msg(2048),
 };
 

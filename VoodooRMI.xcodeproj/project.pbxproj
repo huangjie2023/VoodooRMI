@@ -51,7 +51,6 @@
 /* Begin PBXFileReference section */
 		2826E66D24FEE22E008F04F4 /* RMILogging.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RMILogging.h; sourceTree = "<group>"; };
 		283DDAD6251D7E89007F45E0 /* libkmod.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libkmod.a; path = MacKernelSDK/Library/x86_64/libkmod.a; sourceTree = "<group>"; };
-		2850FFBC24904435000FA6BC /* PS2.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PS2.hpp; sourceTree = "<group>"; };
 		288561F426E80CDC00C7CBFA /* RMITrackpadFunction.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RMITrackpadFunction.cpp; sourceTree = "<group>"; };
 		288561F526E80CDC00C7CBFA /* RMITrackpadFunction.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RMITrackpadFunction.hpp; sourceTree = "<group>"; };
 		288561FC26E80D1400C7CBFA /* RMIFunction.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RMIFunction.hpp; sourceTree = "<group>"; };
@@ -230,7 +229,6 @@
 			isa = PBXGroup;
 			children = (
 				A4560EDD247F2A660009CBE0 /* LinuxCompat.h */,
-				2850FFBC24904435000FA6BC /* PS2.hpp */,
 			);
 			path = LinuxCompat;
 			sourceTree = "<group>";
